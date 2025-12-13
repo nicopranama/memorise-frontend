@@ -307,22 +307,22 @@ fun DeckScreen(
                 title = { Text("Move deck") },
                 text = {
                     Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    selectedTargetFolderId = null
-                                }
-                                .padding(vertical = 6.dp)
-                        ) {
-                            RadioButton(
-                                selected = selectedTargetFolderId == null,
-                                onClick = { selectedTargetFolderId = null }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text("Unassigned")
-                        }
+//                        Row(
+//                            verticalAlignment = Alignment.CenterVertically,
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .clickable {
+//                                    selectedTargetFolderId = null
+//                                }
+//                                .padding(vertical = 6.dp)
+//                        ) {
+//                            RadioButton(
+//                                selected = selectedTargetFolderId == null,
+//                                onClick = { selectedTargetFolderId = null }
+//                            )
+//                            Spacer(Modifier.width(8.dp))
+//                            Text("Unassigned")
+//                        }
                         if (folders.isEmpty()) {
                             Text("No other folders available.")
                         } else {
@@ -520,17 +520,17 @@ fun CreateBottomSheetContent(
             onClick = { onNavigate(MainRoute.CreateDeck.route) }
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+//        Spacer(modifier = Modifier.height(16.dp))
 
-        // UPDATE BAGIAN INI
-        CreateOptionItem(
-            painter = painterResource(id = R.drawable.cai),
-            title = "Generate With AI",
-            subtitle = "Create cards with AI",
-            onClick = {
-                // Panggil fungsi onNavigate agar sheet tertutup dulu baru pindah
-                onNavigate(MainRoute.AiGeneration.route)
-            }
-        )
+//        // UPDATE BAGIAN INI
+//        CreateOptionItem(
+//            painter = painterResource(id = R.drawable.cai),
+//            title = "Generate With AI",
+//            subtitle = "Create cards with AI",
+//            onClick = {
+//                // Panggil fungsi onNavigate agar sheet tertutup dulu baru pindah
+//                onNavigate(MainRoute.AiGeneration.route)
+//            }
+//        )
     }
 }

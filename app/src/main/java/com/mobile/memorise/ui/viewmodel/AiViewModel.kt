@@ -1,7 +1,11 @@
 package com.mobile.memorise.ui.viewmodel
 
 import android.content.ContentResolver
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mobile.memorise.data.remote.api.AiApi
@@ -22,6 +26,7 @@ import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.util.Locale
 import javax.inject.Inject
@@ -57,21 +62,55 @@ class AiViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _uploadState.value = Resource.Loading()
             try {
-                val inputStream: InputStream? = contentResolver.openInputStream(uri)
-                if (inputStream == null) {
-                    _uploadState.value = Resource.Error("Cannot read file")
-                    return@launch
-                }
-                val bytes = inputStream.readBytes()
-                inputStream.close()
-                
                 // Detect MIME type dengan fallback ke extension-based detection
                 val detectedMimeType = detectMimeType(uri, mimeType, fileName)
-                
-                val body = bytes.toRequestBody(detectedMimeType?.toMediaTypeOrNull())
-                
-                // Use original filename if available, otherwise generate one
-                val uploadFileName = fileName ?: "upload_${System.currentTimeMillis()}"
+
+                val timestamp = System.currentTimeMillis()
+
+                val shouldConvertToJpeg = detectedMimeType
+                    ?.lowercase(Locale.getDefault())
+                    ?.let { it == "image/heic" || it == "image/heif" }
+                    ?: false
+
+                val (payloadBytes, payloadMimeType) = if (shouldConvertToJpeg) {
+                    val jpegBytes = convertUriToJpegBytes(contentResolver, uri)
+                    if (jpegBytes == null) {
+                        _uploadState.value = Resource.Error("Unsupported image format")
+                        return@launch
+                    }
+                    jpegBytes to "image/jpeg"
+                } else {
+                    val inputStream: InputStream? = contentResolver.openInputStream(uri)
+                    if (inputStream == null) {
+                        _uploadState.value = Resource.Error("Cannot read file")
+                        return@launch
+                    }
+                    val bytes = inputStream.readBytes()
+                    inputStream.close()
+                    bytes to (detectedMimeType ?: "application/octet-stream")
+                }
+
+                val uploadFileName = if (shouldConvertToJpeg) {
+                    val baseName = fileName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
+                    if (baseName != null) {
+                        "${baseName}.jpg"
+                    } else {
+                        "upload_${timestamp}.jpg"
+                    }
+                } else if (!fileName.isNullOrBlank()) {
+                    fileName
+                } else {
+                    val extension = getFileExtension(uri, fileName)
+                        ?: payloadMimeType.let { getExtensionFromMimeType(it) }
+
+                    if (!extension.isNullOrBlank()) {
+                        "upload_${timestamp}.${extension}"
+                    } else {
+                        "upload_${timestamp}"
+                    }
+                }
+
+                val body = payloadBytes.toRequestBody(payloadMimeType.toMediaTypeOrNull())
                 
                 val part = MultipartBody.Part.createFormData(
                     "file",
@@ -167,6 +206,8 @@ class AiViewModel @Inject constructor(
             "gif" -> "image/gif"
             "bmp" -> "image/bmp"
             "webp" -> "image/webp"
+            "heic" -> "image/heic"
+            "heif" -> "image/heif"
             "txt" -> "text/plain"
             "rtf" -> "application/rtf"
             "odt" -> "application/vnd.oasis.opendocument.text"
@@ -182,15 +223,39 @@ class AiViewModel @Inject constructor(
             "application/pdf" -> "pdf"
             "application/msword" -> "doc"
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> "docx"
-            "image/jpeg" -> "jpeg"
+            "image/jpeg" -> "jpg"
             "image/png" -> "png"
             "image/gif" -> "gif"
             "image/bmp" -> "bmp"
             "image/webp" -> "webp"
+            "image/heic" -> "heic"
+            "image/heif" -> "heif"
             "text/plain" -> "txt"
             "application/rtf" -> "rtf"
             "application/vnd.oasis.opendocument.text" -> "odt"
             else -> null
+        }
+    }
+
+    private fun convertUriToJpegBytes(contentResolver: ContentResolver, uri: Uri): ByteArray? {
+        val bitmap = decodeBitmapFromUri(contentResolver, uri) ?: return null
+        val baos = ByteArrayOutputStream()
+        val ok = bitmap.compress(Bitmap.CompressFormat.JPEG, 90, baos)
+        if (!ok) return null
+        return baos.toByteArray()
+    }
+
+    private fun decodeBitmapFromUri(contentResolver: ContentResolver, uri: Uri): Bitmap? {
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val source = ImageDecoder.createSource(contentResolver, uri)
+                ImageDecoder.decodeBitmap(source)
+            } else {
+                val inputStream = contentResolver.openInputStream(uri) ?: return null
+                inputStream.use { BitmapFactory.decodeStream(it) }
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 

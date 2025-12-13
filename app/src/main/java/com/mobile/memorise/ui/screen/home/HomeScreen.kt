@@ -411,20 +411,20 @@ fun HomeScreen(
             text = {
                 Column {
                     // Unassigned option
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selectedTargetFolderId = null }
-                            .padding(vertical = 6.dp)
-                    ) {
-                        RadioButton(
-                            selected = selectedTargetFolderId == null,
-                            onClick = { selectedTargetFolderId = null }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Unassigned")
-                    }
+//                    Row(
+//                        verticalAlignment = Alignment.CenterVertically,
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .clickable { selectedTargetFolderId = null }
+//                            .padding(vertical = 6.dp)
+//                    ) {
+//                        RadioButton(
+//                            selected = selectedTargetFolderId == null,
+//                            onClick = { selectedTargetFolderId = null }
+//                        )
+//                        Spacer(Modifier.width(8.dp))
+//                        Text("Unassigned")
+//                    }
 
                     if (homeData.folders.isEmpty()) {
                         Text("No folders available.")

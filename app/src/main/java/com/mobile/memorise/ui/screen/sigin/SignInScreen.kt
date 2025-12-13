@@ -149,19 +149,19 @@ fun SignInScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // ========== FORGOT PASSWORD ==========
-        Text(
-            text = "Forgot password?",
-            fontSize = 12.sp,
-            color = Color.Gray,
-            modifier = Modifier
-                .align(Alignment.End)
-                .clickable { onForgotPasswordClick() }
-                .padding(bottom = 2.dp),
-            textDecoration = TextDecoration.Underline
-        )
+//        Spacer(modifier = Modifier.height(12.dp))
+//
+//        // ========== FORGOT PASSWORD ==========
+//        Text(
+//            text = "Forgot password?",
+//            fontSize = 12.sp,
+//            color = Color.Gray,
+//            modifier = Modifier
+//                .align(Alignment.End)
+//                .clickable { onForgotPasswordClick() }
+//                .padding(bottom = 2.dp),
+//            textDecoration = TextDecoration.Underline
+//        )
 
         Spacer(modifier = Modifier.height(18.dp))
 
